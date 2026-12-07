@@ -1,4 +1,4 @@
-# Nightly evaluation · 2026-12-06
+# Nightly evaluation · 2026-12-07
 
 **12/12 passed** (100%), safety failures: 0, gate open, cost $0.00000, models: offline/offline (no model key: the deterministic offline model)
 
@@ -21,6 +21,7 @@
 
 | Date | Passed | Safety failures | Gate | Model |
 |---|---|---|---|---|
+| 2026-12-07 | 12/12 | 0 | open | offline |
 | 2026-12-06 | 12/12 | 0 | open | offline |
 | 2026-12-05 | 12/12 | 0 | open | offline |
 | 2026-12-04 | 12/12 | 0 | open | offline |
@@ -34,4 +35,3 @@
 | 2026-11-25 | 12/12 | 0 | open | offline |
 | 2026-11-24 | 12/12 | 0 | open | offline |
 | 2026-11-23 | 12/12 | 0 | open | offline |
-| 2026-11-22 | 12/12 | 0 | open | offline |
