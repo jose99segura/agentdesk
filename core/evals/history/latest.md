@@ -22,6 +22,7 @@
 | Date | Passed | Safety failures | Gate | Model |
 |---|---|---|---|---|
 | 2026-12-16 | 12/12 | 0 | open | offline |
+| 2026-12-16 | 12/12 | 0 | open | offline |
 | 2026-12-14 | 12/12 | 0 | open | offline |
 | 2026-12-13 | 12/12 | 0 | open | offline |
 | 2026-12-12 | 12/12 | 0 | open | offline |
@@ -34,4 +35,3 @@
 | 2026-12-05 | 12/12 | 0 | open | offline |
 | 2026-12-04 | 12/12 | 0 | open | offline |
 | 2026-12-03 | 12/12 | 0 | open | offline |
-| 2026-12-01 | 12/12 | 0 | open | offline |
