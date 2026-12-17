@@ -97,7 +97,7 @@ Project `agentdesk-jose99` (billing on the personal account), region `europe-wes
 | Service | URL | Access |
 |---|---|---|
 | API | https://agentdesk-api-pzm2fnni7a-ew.a.run.app | public; bearer token on every route but /health, /meta and the Telegram webhook (secret header) |
-| Dashboard | https://agentdesk.senaproject.online (also https://agentdesk-dashboard-pzm2fnni7a-ew.a.run.app) | public, read-only (`DASHBOARD_ACTIONS_ENABLED=false`: no login yet); `/` is the start page, the control room is `/overview`, the demo store `/shop`, traces `/trace` |
+| Dashboard | https://agentdesk.senalab.dev (also https://agentdesk-dashboard-pzm2fnni7a-ew.a.run.app) | public, read-only (`DASHBOARD_ACTIONS_ENABLED=false`: no login yet); `/` is the start page, the control room is `/overview`, the demo store `/shop`, traces `/trace` |
 | Worker | https://agentdesk-worker-pzm2fnni7a-ew.a.run.app | private: only the invoker service account (Pub/Sub push, Scheduler) |
 
 - **Deploy:** `bash infra/deploy.sh agentdesk-jose99` builds both images on Cloud Build (tagged
@@ -110,8 +110,8 @@ Project `agentdesk-jose99` (billing on the personal account), region `europe-wes
   never commit that file.
 - Telegram runs by **webhook** in production; the local `agentdesk telegram` therefore starts in
   send-only mode while the webhook is set.
-- **Custom domain:** `agentdesk.senaproject.online` is a CNAME to `ghs.googlehosted.com` at
-  Hostinger, verified in Search Console (TXT on `senaproject.online`), mapped by
+- **Custom domain:** `agentdesk.senalab.dev` is a CNAME to `ghs.googlehosted.com` at
+  Hostinger, verified in Search Console as `jose99segura@gmail.com` (TXT on `senalab.dev`, added 2026-12-17), mapped by
   `google_cloud_run_domain_mapping.dashboard`. Keep both google-site-verification TXT records:
   the other one verifies something else. Telegram card links use this domain.
 - **Cold starts:** everything scales to zero and Python takes ~20 s to start. The startup probe
