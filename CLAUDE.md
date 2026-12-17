@@ -117,7 +117,7 @@ Project `agentdesk-jose99` (billing on the personal account), region `europe-wes
 - **Cold starts:** everything scales to zero and Python takes ~20 s to start. The startup probe
   hits `/livez` (no database) with a two-minute budget and startup CPU boost; probing `/health`
   killed instances in a loop. Callers must retry: n8n's create-ticket node does 5 x 5 s.
-- **n8n** (`n8n.senaproject.online`, folder `agentdesk`): 00, 01, 02, 04 and 99 are active, 03 (traffic
+- **n8n** (`n8n.senalab.dev`, folder `agentdesk`): 00, 01, 02, 04 and 99 are active, 03 (traffic
   generator) is off on purpose. Credential ids are pinned in `build.py`. After changing a live
   workflow through the API, re-activate it: n8n runs the published version, not the draft.
 - **Voice:** agent `agent_8201m4dxfndjea4s5n868qxxpzpw`. The post-call webhook secret is not set

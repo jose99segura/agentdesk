@@ -112,7 +112,7 @@ pnpm install && pnpm dev --port 3020            # http://localhost:3020
 
 Without API keys the worker uses the `offline` model, a deterministic rule-based stand-in so the
 whole pipeline runs anywhere. Set `MISTRAL_API_KEY` and/or `ANTHROPIC_API_KEY` in `core/.env` for
-real models, the Langfuse keys for tracing (self-hosted at `langfuse.senaproject.online`, traces
+real models, the Langfuse keys for tracing (self-hosted at `langfuse.senalab.dev`, traces
 tagged with environment `agentdesk-dev`), and `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` for
 approvals from your phone.
 
@@ -147,7 +147,7 @@ latest report with each failed check, and the badge at the top of this page.
 `n8n/build.py` authors the workflows as data and writes the JSON imported into n8n (folder
 `agentdesk`): a shared create-ticket sub-workflow, an intake webhook, a hosted contact form, a
 traffic generator, a daily report and an error handler. They use two n8n credentials, "agentdesk
-API (Bearer)" and "Telegram · Gustavo Asistente", and are live on `n8n.senaproject.online`: the
+API (Bearer)" and "Telegram · Gustavo Asistente", and are live on `n8n.senalab.dev`: the
 demo store's chat enters through the intake webhook. The traffic generator stays off unless a
 demo needs background traffic, since every simulated ticket is a paid model call.
 
