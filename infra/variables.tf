@@ -23,7 +23,7 @@ variable "dashboard_image" {
 
 variable "langfuse_host" {
   type    = string
-  default = "https://langfuse.senaproject.online"
+  default = "https://langfuse.senalab.dev"
 }
 
 variable "langfuse_project_id" {
@@ -56,7 +56,7 @@ variable "with_anthropic" {
 variable "shop_intake_url" {
   description = "n8n webhook the demo store's chat posts to; empty sends straight to the API."
   type        = string
-  default     = "https://n8n.senaproject.online/webhook/agentdesk/intake"
+  default     = "https://n8n.senalab.dev/webhook/agentdesk/intake"
 }
 
 variable "with_voice" {
@@ -80,5 +80,5 @@ variable "elevenlabs_agent_id" {
 variable "dashboard_domain" {
   description = "Custom hostname for the dashboard (CNAME to ghs.googlehosted.com); empty for none."
   type        = string
-  default     = "agentdesk.senaproject.online"
+  default     = "agentdesk.senalab.dev"
 }
