@@ -9,9 +9,11 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
-    # Two connection strings, two database roles: the worker can never act as the API.
+    # One connection string per database role: the worker can never act as the API.
     database_url_agent: str = "postgresql://desk_agent:desk_agent_dev@127.0.0.1:54322/postgres"
     database_url_api: str = "postgresql://desk_api:desk_api_dev@127.0.0.1:54322/postgres"
+    # The MCP server's role: read-only.
+    database_url_mcp: str = "postgresql://desk_mcp:desk_mcp_dev@127.0.0.1:54322/postgres"
 
     # Bearer token for the HTTP API (ingest, approvals, dead letter retries, chaos).
     api_token: str = "dev-token"
@@ -21,7 +23,7 @@ class Settings(BaseSettings):
     model_chain: str = "mistral,anthropic,offline"
     mistral_api_key: str | None = None
     mistral_model: str = "mistral-small-latest"
-    # Seconds between Mistral requests; 0 = no pacing. The free tier needs about 1.1.
+    # Seconds between Mistral requests; 0 = no pacing. The free tier allowed 2 a minute in 2026-12.
     mistral_min_interval_s: float = 0.0
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-haiku-4-5"
@@ -52,6 +54,13 @@ class Settings(BaseSettings):
     # Demo mode: a visitor of the demo store may approve or reject the proposals on their
     # own store tickets, playing the store's reviewer. Off for anything that is not a demo.
     demo_reviewer: bool = True
+    # Hours before an undecided proposal expires without executing anything; 0 = never.
+    proposal_expiry_hours: int = 0
+    # Visitor tickets and phone calls accepted per 24 hours (simulated ones do not count); 0 = no cap.
+    demo_tickets_per_day: int = 0
+    demo_calls_per_day: int = 0
+    # Simulated tickets older than this are deleted.
+    simulated_keep_days: int = 30
 
     # Voice channel (ElevenAgents). The agent and its tools are created by `agentdesk voice setup`.
     elevenlabs_api_key: str | None = None

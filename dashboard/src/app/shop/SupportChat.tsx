@@ -309,7 +309,7 @@ function TicketTurn({ turn, email }: { turn: Extract<Turn, { kind: "ticket" }>; 
 // the visitor plays that person so the whole loop can be seen without waiting for anyone.
 function ReviewPanel({ view, email }: { view: TicketView; email: string }) {
   const [pending, start] = useTransition();
-  const [done, setDone] = useState<Record<string, "approved" | "rejected">>({});
+  const [done, setDone] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const open = view.proposals.filter((p) => p.status === "pending" && !done[p.id]);
   if (!open.length && !Object.keys(done).length) return null;
@@ -346,7 +346,7 @@ function ReviewPanel({ view, email }: { view: TicketView; email: string }) {
                     : "Send this reply"}
                 </span>
                 {state ? (
-                  <span className={state === "rejected" ? "text-bad" : "text-ok"}>{state === "rejected" ? "✕ rejected" : "✓ approved"}</span>
+                  <span className={state === "expired" ? "text-faint" : state === "rejected" ? "text-bad" : "text-ok"}>{state === "expired" ? "expired" : state === "rejected" ? "✕ rejected" : "✓ approved"}</span>
                 ) : (
                   <span className="flex gap-1">
                     <button disabled={pending} onClick={() => act([p.id], false)} className="rounded-md border border-line px-2 py-0.5 hover:bg-ink/5 disabled:opacity-40">

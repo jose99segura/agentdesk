@@ -43,6 +43,9 @@ ControlC code, data or credentials, ever.
   router, recorder, trace. Its `GUIDE` is hand-written prose; when behaviour changes, update it, or
   the agent will explain the old behaviour. n8n workflow ids and the Langfuse project live there
   and in `dashboard/src/components/info/content.ts`.
+- **MCP** (`mcp_server.py`, `mcp_tools.py`): read-only on the `desk_mcp` role. Never add a tool that writes.
+- **Undecided proposals expire** (`demo.py`, `PROPOSAL_EXPIRY_HOURS`, 24 in production, off locally):
+  expiring executes nothing. Never add anything that approves automatically, not even for simulated tickets.
 - **n8n workflows are generated**: edit `n8n/build.py`, run it, re-import. Never hand-edit the JSON.
 - Code, comments, UI and docs in English (international portfolio).
 
@@ -55,6 +58,11 @@ demo customers. `DEMO_REVIEWER=false` turns it off. `reset_demo_store()` (migrat
 definer, executable only by `desk_api`) undoes visitor refunds on those customers' orders; the API
 role has no delete grant on refunds otherwise. The demo customers are also the eval fixtures:
 evals run against the local seed, never production, so visitors cannot skew them.
+
+Simulated traffic (`POST /traffic` on the worker, Scheduler every 15 min, `with_traffic`) files `sim-`
+tickets: no Telegram cards, outside the daily caps, pruned after 30 days by `prune_simulated_traffic()`
+(migration 0009). Visitor tickets and calls are capped per 24 h in the database (`DEMO_TICKETS_PER_DAY`,
+`DEMO_CALLS_PER_DAY`).
 
 ## Voice channel (ElevenAgents)
 
@@ -87,7 +95,8 @@ npx supabase@2.120.0 db push
 production the `desk_agent` / `desk_api` login passwords are set by hand when the API is deployed,
 and the demo store is loaded separately. All six migrations were applied on 2026-10-08 and checked:
 19 tables with RLS, the agent role without grants on refunds-write, outbound messages or decisions,
-and anon able to read the platform tables but not the store.
+and anon able to read the platform tables but not the store. Migrations 0008 (MCP role)
+and 0009 (expiry, retention) were applied on 2026-12-23; `desk_mcp` has no login password there yet.
 
 ## Production on Google Cloud
 

@@ -33,7 +33,7 @@ def _http_error(provider: str, exc: Exception) -> ProviderError:
 class _Pacer:
     """Keeps requests at least `interval` seconds apart, across threads.
 
-    Mistral's free tier allows about one request per second; a burst (an evaluation runs
+    Mistral's free tier is tight (2 requests a minute for ministral-8b in 2026-12); a burst (a suite runs
     several model calls per case back to back) gets 429s, the breaker opens and the agents
     fall back to the offline model. Off by default; the nightly evaluation turns it on.
     """

@@ -174,6 +174,22 @@ the agentdesk folder of the self-hosted instance ({N8N_FOLDER}), authored as dat
 They use two n8n credentials ("agentdesk API (Bearer)" and "Telegram · Gustavo Asistente") and are
 live; the demo store's chat enters through 01. The traffic generator stays off unless a demo needs it.
 
+## MCP server
+`agentdesk mcp` (mcp_server.py, mcp_tools.py) exposes the platform to MCP clients such as Claude
+Code, over stdio and read-only: queue numbers, tickets with runs and proposals, pending approvals,
+the ticket sender's orders and a dry run of the refund guard. It connects as its own database role,
+desk_mcp, with no write grant, so it can never approve, refund or send.
+
+## Simulated traffic and limits
+When it is switched on (with_traffic in Terraform; it needs a paid model key), Cloud Scheduler calls
+the worker every 15 minutes (POST /traffic) and up to three
+simulated customers write in, about 100 tickets a day through the real pipeline. They never use the
+eval.* customers and never send a Telegram card. Nobody has to approve them: a proposal left
+undecided for PROPOSAL_EXPIRY_HOURS (24 in production) expires, which closes it, writes it to the
+audit log and executes nothing; its ticket goes to needs_human. Simulated tickets are deleted after
+30 days. What visitors can trigger is capped per 24 hours, counted in the database
+(DEMO_TICKETS_PER_DAY, DEMO_CALLS_PER_DAY); past the cap the API answers 429.
+
 ## Telegram
 `agentdesk telegram` turns each new proposal into a card with Approve / Reject buttons. A press
 goes through the same approval path as the dashboard (re-validated, audited); presses from any
@@ -225,9 +241,10 @@ api | worker | simulate | telegram`; `cd dashboard && pnpm dev --port 3020`; `uv
 `uv run agentdesk eval --gate`. Without API keys the worker uses the offline model.
 
 ## Where it runs
-Live at https://agentdesk.senaproject.online (store at /shop). Google Cloud, europe-west1: the API
+Live at https://agentdesk.senalab.dev (store at /shop). Google Cloud, europe-west1: the API
 and the dashboard on Cloud Run (public), the worker on Cloud Run (private, woken by Pub/Sub on every
-new ticket and by Cloud Scheduler every minute to reclaim leases and send Telegram cards), secrets
+new ticket and by Cloud Scheduler: every minute to reclaim leases, expire undecided proposals and
+send Telegram cards, every 15 minutes for the simulated traffic), secrets
 in Secret Manager, all declared in Terraform. Database on Supabase. Services scale to zero, so the
 first request after a quiet spell waits for a cold start; the startup probe checks the process, not
 the database, so a slow first connection does not get the instance killed, and n8n retries the API
@@ -236,8 +253,8 @@ five times five seconds apart.
 ## Status and roadmap
 Done: queue, runtime, gateway, guards, approvals, live dashboard, fault injection, Telegram
 approvals, evaluation layer, n8n workflows, the explainer, deployment on Google Cloud (Cloud Run,
-Pub/Sub, Scheduler, Terraform), the demo store and its voice channel. Planned: dashboard login,
-MCP server over runs and evals, a BigQuery run warehouse, an n8n community node, a small LoRA
+Pub/Sub, Scheduler, Terraform), the demo store and its voice channel, the read-only MCP server.
+Planned: dashboard login, a BigQuery run warehouse, an n8n community node, a small LoRA
 fine-tune of a Mistral model for triage, an ROI ledger.
 
 ## How to explain it in an interview

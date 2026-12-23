@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 
 from .config import settings
 from .db import agent_pool, api_pool
+from .demo import check_voice_cap
 from .gateway import NoArgs, OrderArgs, _get_order, _list_orders
 from .tracing import now_iso, tracer
 
@@ -156,12 +157,18 @@ def start_session(email: str) -> dict:
                                 (email.lower(),)).fetchone()
     if not customer:
         raise HTTPException(status_code=404, detail="not a customer of the demo store")
+    with api_pool().connection() as conn:
+        check_voice_cap(conn, cfg.demo_calls_per_day)
     res = httpx.get(f"{ELEVEN}/v1/convai/conversation/token",
                     params={"agent_id": cfg.elevenlabs_agent_id},
                     headers={"xi-api-key": cfg.elevenlabs_api_key}, timeout=10)
     if res.status_code != 200:
         log.warning("elevenlabs token: %s %s", res.status_code, res.text[:200])
         raise HTTPException(status_code=502, detail="voice provider unavailable")
+    with api_pool().connection() as conn:
+        # Counted by the daily cap: a token is a call that may cost money.
+        conn.execute("insert into audit_log (actor, action, subject) values (%s, %s, %s)",
+                     ("voice:store", "voice_session", customer["email"]))
     return {
         "conversation_token": res.json()["token"],
         "dynamic_variables": {"caller": sign_caller(customer["email"]),

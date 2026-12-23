@@ -88,6 +88,7 @@ export async function sendToSupport(email: string, message: string, order: strin
       }),
       cache: "no-store",
     });
+    if (res.status === 429) return { ok: false, error: "The demo has reached its daily message limit. Come back tomorrow." };
     if (!res.ok) return { ok: false, error: `Support is unavailable (${res.status}).` };
     const data = await res.json();
     return { ok: true, ticketId: data.ticket_id, via: "api" };
@@ -123,6 +124,7 @@ export async function startVoiceSession(email: string): Promise<VoiceSession> {
       cache: "no-store",
     });
     if (res.status === 503) return { ok: false, error: "Phone support is not set up yet." };
+    if (res.status === 429) return { ok: false, error: "The demo has reached its daily call limit. Write to support instead." };
     if (!res.ok) return { ok: false, error: `Phone support is unavailable (${res.status}).` };
     const data = await res.json();
     return { ok: true, token: data.conversation_token, variables: data.dynamic_variables };

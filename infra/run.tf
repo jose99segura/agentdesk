@@ -72,6 +72,9 @@ resource "google_cloud_run_v2_service" "api" {
           PUBSUB_TOPIC        = google_pubsub_topic.jobs.id
           DASHBOARD_URL       = (var.dashboard_domain != "" ? "https://${var.dashboard_domain}" : "https://agentdesk-dashboard-${data.google_project.this.number}.${var.region}.run.app")
           ELEVENLABS_AGENT_ID = var.elevenlabs_agent_id
+          # What the public can spend in a day, whichever door it comes through.
+          DEMO_TICKETS_PER_DAY = tostring(var.demo_tickets_per_day)
+          DEMO_CALLS_PER_DAY   = tostring(var.demo_calls_per_day)
         })
         content {
           name  = env.key
@@ -129,7 +132,9 @@ resource "google_cloud_run_v2_service" "worker" {
           APP_MODULE     = "agentdesk.cloud:app"
           WORKER_ID      = "cloud"
           DRAIN_BUDGET_S = "240"
-          DASHBOARD_URL  = (var.dashboard_domain != "" ? "https://${var.dashboard_domain}" : "https://agentdesk-dashboard-${data.google_project.this.number}.${var.region}.run.app")
+          # Nobody answered in a day: the proposal is closed without executing anything.
+          PROPOSAL_EXPIRY_HOURS = "24"
+          DASHBOARD_URL         = (var.dashboard_domain != "" ? "https://${var.dashboard_domain}" : "https://agentdesk-dashboard-${data.google_project.this.number}.${var.region}.run.app")
         })
         content {
           name  = env.key

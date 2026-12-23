@@ -2,6 +2,7 @@
 -- Production sets role passwords by hand and never runs this file.
 alter role desk_agent with login password 'desk_agent_dev';
 alter role desk_api with login password 'desk_api_dev';
+alter role desk_mcp with login password 'desk_mcp_dev';
 
 insert into products (sku, name, price_cents) values
   ('BAG-01', 'Canvas weekender bag', 8900),

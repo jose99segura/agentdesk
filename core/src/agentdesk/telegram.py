@@ -5,6 +5,7 @@
 - Only the configured chat may decide: a callback from anyone else is refused.
 - Interruption budget: at most `telegram_cards_per_hour` cards; past that, proposals are
   folded into one digest message instead of a stream of pings.
+- Simulated customers never ping anybody: their proposals stay on the dashboard.
 - Alerts (dead letters, an open circuit) are deduplicated by key with a cooldown, and the
   number of suppressed repeats is reported when the alert is sent again.
 - A proposal is marked notified only after Telegram accepted the message, so a failed send
@@ -95,6 +96,7 @@ class TelegramService:
             """select p.*, t.customer_email, t.channel, t.body
                from proposals p join tickets t on t.id = p.ticket_id
                where p.status = 'pending' and p.notified_at is null
+                 and t.external_id not like 'sim-%'
                order by p.tier desc, p.created_at limit 20"""
         ).fetchall()
         budget = max(0, self.cards_per_hour - sent_last_hour)
@@ -128,7 +130,9 @@ class TelegramService:
         if last and time.time() - last.timestamp() < DIGEST_EVERY_S:
             return
         n = conn.execute(
-            "select count(*) as n from proposals where status = 'pending' and notified_at is null"
+            """select count(*) as n from proposals p join tickets t on t.id = p.ticket_id
+               where p.status = 'pending' and p.notified_at is null
+                 and t.external_id not like 'sim-%'"""
         ).fetchone()["n"]
         text = (f"📥 <b>{n} more proposals</b> are waiting for approval. The hourly card budget "
                 f"is spent, so they are bundled here.\n{_e(self.dashboard_url)}/approvals")
@@ -138,8 +142,9 @@ class TelegramService:
             self._log(conn, "digest", None, ok=False, error=str(exc))
             return
         conn.execute(
-            """update proposals set notified_at = now(), notified_via = 'digest'
-               where status = 'pending' and notified_at is null"""
+            """update proposals p set notified_at = now(), notified_via = 'digest' from tickets t
+               where t.id = p.ticket_id and p.status = 'pending' and p.notified_at is null
+                 and t.external_id not like 'sim-%'"""
         )
         self._log(conn, "digest", f"{n} proposals", ok=True)
 

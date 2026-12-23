@@ -1,4 +1,5 @@
-# How the worker gets woken: a Pub/Sub message per new ticket, and a sweep every minute.
+# How the worker gets woken: a Pub/Sub message per new ticket, a sweep every minute, and a
+# trickle of simulated customers every 15 minutes.
 
 resource "google_pubsub_topic" "jobs" {
   name                       = "agentdesk-jobs"
@@ -52,6 +53,27 @@ resource "google_cloud_scheduler_job" "sweep" {
   http_target {
     http_method = "POST"
     uri         = "${google_cloud_run_v2_service.worker[0].uri}/sweep"
+    oidc_token {
+      service_account_email = google_service_account.invoker.email
+      audience              = google_cloud_run_v2_service.worker[0].uri
+    }
+  }
+  retry_config {
+    retry_count = 0
+  }
+}
+
+resource "google_cloud_scheduler_job" "traffic" {
+  count            = local.deployed && var.with_traffic ? 1 : 0
+  name             = "agentdesk-traffic"
+  region           = var.region
+  description      = "Simulated customers write in; old simulated tickets are pruned."
+  schedule         = "*/15 * * * *"
+  time_zone        = "Europe/Luxembourg"
+  attempt_deadline = "320s"
+  http_target {
+    http_method = "POST"
+    uri         = "${google_cloud_run_v2_service.worker[0].uri}/traffic"
     oidc_token {
       service_account_email = google_service_account.invoker.email
       audience              = google_cloud_run_v2_service.worker[0].uri

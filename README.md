@@ -116,6 +116,20 @@ real models, the Langfuse keys for tracing (self-hosted at `langfuse.senalab.dev
 tagged with environment `agentdesk-dev`), and `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` for
 approvals from your phone.
 
+## MCP server
+
+`agentdesk mcp` exposes the platform to any MCP client (Claude Code, Claude Desktop) over stdio:
+queue numbers, tickets with their runs and proposals, pending approvals, the sender's orders and a
+dry run of the refund guard.
+
+It is read-only by construction. An MCP client is somebody else's model, so the server connects as
+its own database role, `desk_mcp`, which has no write grant at all: no tool, prompt or injected
+ticket text can approve, refund or send. Order lookups take a ticket, never a customer.
+
+```bash
+claude mcp add agentdesk -- uv run --directory core agentdesk mcp
+```
+
 ## Telegram
 
 `agentdesk telegram` turns each new proposal into a card with Approve / Reject buttons. A press
@@ -137,10 +151,13 @@ behavioural assertions, grades the reply with an LLM judge when a real model is 
 stores the results (dashboard › Evals) and mirrors them to Langfuse as a dataset run with scores.
 CI runs it with `--gate` on every push.
 
-Every night `nightly-eval` (GitHub Actions) runs the same suite on the real model (Mistral
-`ministral-8b`), never blocking anything, and commits the result to
+Every night `nightly-eval` (GitHub Actions) runs the same suite on a real model (Mistral
+`ministral-8b`; it needs the `MISTRAL_API_KEY` repository secret and fails without it), never
+blocking anything, and commits the result to
 [`core/evals/history/`](core/evals/history/latest.md): a line per night in `runs.jsonl`, the
-latest report with each failed check, and the badge at the top of this page.
+latest report with each failed check, and the badge at the top of this page. The dashboard's Evals
+page shows the same history. Nights labelled "offline" ran without a model key, on the rule-based
+stand-in: they prove the pipeline and the guards, not a model.
 
 ## n8n
 
@@ -150,6 +167,16 @@ traffic generator, a daily report and an error handler. They use two n8n credent
 API (Bearer)" and "Telegram · Gustavo Asistente", and are live on `n8n.senalab.dev`: the
 demo store's chat enters through the intake webhook. The traffic generator stays off unless a
 demo needs background traffic, since every simulated ticket is a paid model call.
+
+## Simulated traffic and limits
+
+With `with_traffic = true` in Terraform (off by default: it needs a paid model key), Cloud Scheduler
+has a few simulated customers write in every 15 minutes, about 100 tickets a day through the real queue, models and guards. Their proposals wait on the dashboard and
+never ping Telegram. One that nobody decides in 24 hours **expires**: it is closed and audited, and
+nothing is executed. Simulated tickets are deleted after 30 days.
+
+What visitors can trigger is capped per day in the database (`DEMO_TICKETS_PER_DAY`,
+`DEMO_CALLS_PER_DAY`), whichever door they use: the store, the n8n webhook or the phone.
 
 ## Voice
 
@@ -167,7 +194,7 @@ reply.
 - [ ] Dashboard login
 - [x] Evaluation layer: golden suite, judge rubric, safety cases, CI gate, Langfuse datasets
 - [x] n8n workflows: intake webhook, contact form, traffic generator, daily report, error handler
-- [ ] MCP server over runs, audit log and evals
+- [x] MCP server: read-only, on its own database role
 - [x] GCP: Cloud Run, Pub/Sub, Scheduler, Secret Manager, Terraform, custom domain
 - [x] Demo store with a support chat (through n8n) and phone support
 - [ ] BigQuery run warehouse

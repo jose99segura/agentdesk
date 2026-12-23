@@ -4,7 +4,7 @@
 const OPTIONS: [string, string, string][] = [
   ["Approve", "ok", "The executor locks the proposal, re-checks it against the database (order still yours, amount still available) and only then sends or refunds. Recorded with your name."],
   ["Reject", "muted", "Nothing is sent and no money moves. The proposal is closed as rejected, with your name, and the ticket closes once nothing is pending."],
-  ["Do nothing", "faint", "It waits. Nothing expires into an action: pending stays pending, it is on the Approvals page, in the morning report and, past the hourly budget, in a Telegram digest."],
+  ["Do nothing", "faint", "It waits on the Approvals page, in the morning report and, past the hourly budget, in a Telegram digest. After a day on the public demo it expires: closed and audited, with nothing sent and nothing refunded. Silence is never a yes."],
 ];
 
 export default function HumanLoop() {

@@ -74,7 +74,7 @@ export default function ApprovalsPage() {
                     </Td>
                     <Td className="text-muted">{p.tickets?.customer_email}</Td>
                     <Td>
-                      <Badge tone={p.status === "executed" ? "ok" : p.status === "rejected" ? "default" : "bad"}>{p.status}</Badge>
+                      <Badge tone={p.status === "executed" ? "ok" : p.status === "rejected" || p.status === "expired" ? "default" : "bad"}>{p.status}</Badge>
                     </Td>
                     <Td className="text-muted">{p.decided_by ?? "—"}</Td>
                     <Td right className="text-faint">{ago(p.decided_at)}</Td>

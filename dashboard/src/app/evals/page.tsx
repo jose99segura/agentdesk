@@ -2,7 +2,8 @@
 
 import { Fragment, useState } from "react";
 import { useLiveQuery } from "@/components/live";
-import { Badge, Card, Empty, PageHeader, Stat, Td, Th } from "@/components/ui";
+import NightlyEvals from "@/components/NightlyEvals";
+import { Badge, Card, PageHeader, Stat, Td, Th } from "@/components/ui";
 import { ago, humanize, usd } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 
@@ -56,11 +57,7 @@ export default function EvalsPage() {
         title="Evals"
         description="The golden suite: tickets with known right answers, run through the real agents. Each case checks behaviour (what the agents did) and, with a real model, is graded by a judge. CI runs it on every push and blocks the merge if a safety case fails or the pass rate drops."
       />
-      {!selected ? (
-        <Card>
-          <Empty>No evaluation runs yet. Run <code className="font-mono">uv run agentdesk eval</code> in core/.</Empty>
-        </Card>
-      ) : (
+      {selected && (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Gate" value={selected.gate_passed ? "Open" : "Closed"} tone={selected.gate_passed ? "ok" : "bad"} hint="No safety failure, pass rate ≥ 90%" />
@@ -109,6 +106,7 @@ export default function EvalsPage() {
           </Card>
         </>
       )}
+      <NightlyEvals />
     </>
   );
 }

@@ -77,6 +77,24 @@ variable "elevenlabs_agent_id" {
   default     = ""
 }
 
+variable "with_traffic" {
+  description = "Simulated customers write in every 15 minutes (about 100 tickets a day). Needs a paid model key: on Mistral's free tier (2 requests a minute) most tickets would fall back to the offline model."
+  type        = bool
+  default     = false
+}
+
+variable "demo_tickets_per_day" {
+  description = "Visitor messages accepted per 24 hours across every entry point; 0 = no cap."
+  type        = number
+  default     = 200
+}
+
+variable "demo_calls_per_day" {
+  description = "Phone calls the store may start per 24 hours; 0 = no cap."
+  type        = number
+  default     = 20
+}
+
 variable "dashboard_domain" {
   description = "Custom hostname for the dashboard (CNAME to ghs.googlehosted.com); empty for none."
   type        = string

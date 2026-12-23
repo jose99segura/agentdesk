@@ -26,3 +26,9 @@ def agent_pool() -> ConnectionPool:
 def api_pool() -> ConnectionPool:
     """Connections as `desk_api`: ingest tickets and execute approved proposals."""
     return _pool(settings().database_url_api, 8)
+
+
+@lru_cache
+def mcp_pool() -> ConnectionPool:
+    """Connections as `desk_mcp`: read-only, for the MCP server."""
+    return _pool(settings().database_url_mcp, 4)

@@ -225,7 +225,7 @@ function buildEvents(d: Data, prompts: Prompts): Event[] {
       const approved = p.status === "approved" || p.status === "executed";
       ev.push({
         key: `d-${p.id}`, actor: "human", at: t(p.decided_at), tone: approved ? "ok" : p.status === "failed" ? "bad" : "warn",
-        title: `${p.kind === "refund" ? "Refund" : "Reply"} ${approved ? "approved" : p.status === "failed" ? "failed re-validation" : "rejected"} by ${p.decided_by ?? "a person"}`,
+        title: p.status === "expired" ? `${p.kind === "refund" ? "Refund" : "Reply"} expired: nobody decided, nothing was executed` : `${p.kind === "refund" ? "Refund" : "Reply"} ${approved ? "approved" : p.status === "failed" ? "failed re-validation" : "rejected"} by ${p.decided_by ?? "a person"}`,
         sub: `${ms(t(p.decided_at) - t(p.created_at))} after it was proposed. Approval re-checks everything against the database.`,
       });
     } else {

@@ -13,6 +13,7 @@ from . import jobs
 from .approvals import DecisionError, decide
 from .config import settings
 from .db import agent_pool, api_pool
+from .demo import SIMULATED, check_ticket_cap
 from .pubsub import wake_workers
 
 app = FastAPI(title="agentdesk", version="0.1.0")
@@ -73,6 +74,9 @@ def create_ticket(t: TicketIn) -> dict:
         f"{t.channel}|{t.customer_email}|{t.subject}|{t.body}".encode()
     ).hexdigest()
     with api_pool().connection() as conn, conn.transaction():
+        known = conn.execute("select 1 from tickets where external_id = %s", (external_id,)).fetchone()
+        if not known and not external_id.startswith(SIMULATED):
+            check_ticket_cap(conn, settings().demo_tickets_per_day)
         row = conn.execute(
             """insert into tickets (external_id, channel, customer_email, subject, body)
                values (%s, %s, %s, %s, %s)

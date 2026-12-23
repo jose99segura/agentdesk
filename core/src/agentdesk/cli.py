@@ -10,6 +10,7 @@ def main() -> None:
     api.add_argument("--port", type=int, default=8000)
     sub.add_parser("worker", help="run the job worker")
     sub.add_parser("telegram", help="run Telegram approvals and alerts")
+    sub.add_parser("mcp", help="run the read-only MCP server over stdio")
     ev = sub.add_parser("eval", help="run the golden suite through the agents")
     ev.add_argument("--case", default=None, help="run a single case by id")
     ev.add_argument("--gate", action="store_true", help="exit 1 when the gate is closed (for CI)")
@@ -35,6 +36,10 @@ def main() -> None:
         from .telegram import main as telegram_main
 
         telegram_main()
+    elif args.command == "mcp":
+        from .mcp_server import main as mcp_main
+
+        mcp_main()
     elif args.command == "voice-setup":
         from .voice_setup import setup
 

@@ -9,6 +9,7 @@ dataset run, and results are stored in eval_runs / eval_results for the dashboar
 import logging
 import os
 import subprocess
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -195,6 +196,9 @@ def _sync_dataset(results: list[dict], eval_run_id: str) -> None:
 
 
 def print_report(report: dict) -> None:
+    # A Windows console may not encode the marks below; never lose the report over that.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     print()
     for r in report["results"]:
         c = r["case"]
